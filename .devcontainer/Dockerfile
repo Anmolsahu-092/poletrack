@@ -5,6 +5,9 @@ ARG FLUTTER_VERSION=3.44.1
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl git unzip xz-utils \
+    && curl -fsSL -o /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+    && apt-get install -y --no-install-recommends /tmp/google-chrome.deb \
+    && rm /tmp/google-chrome.deb \
     && rm -rf /var/lib/apt/lists/* \
     && chown vscode:vscode /opt
 
