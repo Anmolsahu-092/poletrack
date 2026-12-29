@@ -10,9 +10,14 @@ import 'features/task_manager/task_database.dart';
 Future<Database> openAppDatabase() => databaseFactory.openDatabase(
   'poletrack.db',
   options: OpenDatabaseOptions(
-    version: 1,
+    version: 2,
     onCreate: (db, _) async {
       await db.execute(TaskDatabase.createTable);
+    },
+    onUpgrade: (db, oldVersion, _) async {
+      if (oldVersion < 2) {
+        await db.execute('ALTER TABLE tasks ADD COLUMN photo BLOB');
+      }
     },
   ),
 );

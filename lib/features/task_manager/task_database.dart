@@ -8,7 +8,8 @@ class TaskDatabase {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       notes TEXT NOT NULL,
-      done INTEGER NOT NULL
+      done INTEGER NOT NULL,
+      photo BLOB
     )
   ''';
 

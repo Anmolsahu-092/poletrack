@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'task.dart';
 import 'task_database.dart';
@@ -160,7 +163,26 @@ class _TaskManagerScreenState extends State<TaskManagerScreen> {
               )
             : null,
       ),
-      subtitle: task.notes.isEmpty ? null : Text(task.notes),
+      subtitle: task.notes.isEmpty && task.photo == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (task.notes.isNotEmpty) Text(task.notes),
+                if (task.photo != null) ...[
+                  if (task.notes.isNotEmpty) const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      task.photo!,
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ],
+              ],
+            ),
       onTap: () => _editTask(task),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -195,6 +217,9 @@ class _TaskDialogState extends State<_TaskDialog> {
   final _formKey = GlobalKey<FormState>();
   late final _title = TextEditingController(text: widget.task?.title);
   late final _notes = TextEditingController(text: widget.task?.notes);
+  final _imagePicker = ImagePicker();
+  Uint8List? _photo;
+  bool _clearPhoto = false;
 
   @override
   void dispose() {
@@ -212,12 +237,45 @@ class _TaskDialogState extends State<_TaskDialog> {
         title: _title.text.trim(),
         notes: _notes.text.trim(),
         done: widget.task?.done ?? false,
+        photo: _clearPhoto ? null : _photo ?? widget.task?.photo,
       ),
     );
   }
 
+  Future<void> _takePhoto() async {
+    try {
+      final image = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 80,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+      if (image == null) return;
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _photo = bytes;
+        _clearPhoto = false;
+      });
+    } catch (error) {
+      debugPrint('Could not capture task photo: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the camera.')),
+      );
+    }
+  }
+
+  void _removePhoto() {
+    setState(() {
+      _photo = null;
+      _clearPhoto = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final photo = _clearPhoto ? null : _photo ?? widget.task?.photo;
     return AlertDialog(
       title: Text(widget.task == null ? 'Add task' : 'Edit task'),
       scrollable: true,
@@ -245,6 +303,36 @@ class _TaskDialogState extends State<_TaskDialog> {
                 decoration: const InputDecoration(
                   labelText: 'Notes (optional)',
                 ),
+              ),
+              const SizedBox(height: 16),
+              if (photo != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(
+                    photo,
+                    width: double.infinity,
+                    height: 160,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _takePhoto,
+                    icon: const Icon(Icons.camera_alt_outlined),
+                    label: Text(photo == null ? 'Take photo' : 'Retake photo'),
+                  ),
+                  if (photo != null) ...[
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      onPressed: _removePhoto,
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Remove'),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
