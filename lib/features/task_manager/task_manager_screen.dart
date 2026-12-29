@@ -162,10 +162,20 @@ class _TaskManagerScreenState extends State<TaskManagerScreen> {
       ),
       subtitle: task.notes.isEmpty ? null : Text(task.notes),
       onTap: () => _editTask(task),
-      trailing: IconButton(
-        tooltip: 'Delete task',
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () => _deleteTask(task),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Edit task',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _editTask(task),
+          ),
+          IconButton(
+            tooltip: 'Delete task',
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => _deleteTask(task),
+          ),
+        ],
       ),
     );
   }
