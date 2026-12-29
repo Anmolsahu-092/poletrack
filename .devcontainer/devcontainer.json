@@ -1,0 +1,19 @@
+{
+  "name": "PoleTrack (Flutter)",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+  "postCreateCommand": "flutter pub get",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "PoleTrack web", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["Dart-Code.dart-code", "Dart-Code.flutter"],
+      "settings": {
+        "dart.flutterSdkPath": "/opt/flutter",
+        "editor.formatOnSave": true
+      }
+    }
+  }
+}
